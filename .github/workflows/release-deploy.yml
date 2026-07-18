@@ -57,7 +57,7 @@ jobs:
         with:
           resource-group: ${{ vars.AZURE_RESOURCE_GROUP }}
           cluster-name: ${{ vars.AKS_CLUSTER_NAME }}
-      - uses: azure/setup-helm@v4
+      - uses: azure/setup-helm@v5
       - name: Deploy with Helm
         run: |
           helm upgrade --install medicitas helm/medicitas             --namespace medicitas --create-namespace             --set global.imageRegistry=${IMAGE_ROOT}             --set global.imageTag=${{ inputs.image_tag || github.ref_name }}             --set-string global.jwtSecret='${{ secrets.APP_JWT_SECRET }}'             --set-string global.databasePassword='${{ secrets.APP_DB_PASSWORD }}'             --wait --timeout 15m --atomic
