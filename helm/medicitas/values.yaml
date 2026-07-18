@@ -1,0 +1,77 @@
+global:
+  imageRegistry: ghcr.io/your-github-user/medicitas-cloud
+  imageTag: v1.0.0
+  imagePullPolicy: IfNotPresent
+  timezoneOffset: "-06:00"
+  jwtSecret: "change-this-through-a-secret-before-production"
+  databasePassword: "change-this-before-production"
+
+replicaCount: 2
+
+frontend:
+  image: frontend
+  port: 8080
+  replicas: 2
+  resources:
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {cpu: 200m, memory: 128Mi}
+
+services:
+  auth:
+    name: auth-service
+    image: auth-service
+    port: 3001
+  patient:
+    name: patient-service
+    image: patient-service
+    port: 3002
+  doctor:
+    name: doctor-service
+    image: doctor-service
+    port: 3003
+  appointment:
+    name: appointment-service
+    image: appointment-service
+    port: 3004
+
+serviceResources:
+  requests: {cpu: 75m, memory: 96Mi}
+  limits: {cpu: 300m, memory: 256Mi}
+
+postgresql:
+  enabled: true
+  image: postgres:16-alpine
+  database: medicitas
+  username: medicitas
+  storage: 2Gi
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: 500m, memory: 512Mi}
+
+ingress:
+  enabled: true
+  className: nginx
+  host: medicitas.local
+  tls: false
+  annotations: {}
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+monitoring:
+  serviceMonitor:
+    enabled: true
+    namespace: monitoring
+    interval: 15s
+  grafanaDashboard:
+    enabled: true
+
+networkPolicy:
+  enabled: false

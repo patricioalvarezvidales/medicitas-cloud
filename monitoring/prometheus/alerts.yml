@@ -1,0 +1,24 @@
+groups:
+  - name: medicitas
+    rules:
+      - alert: ServiceDown
+        expr: up{job=~".*-service"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "Microservicio no disponible"
+          description: "{{ $labels.job }} no responde desde hace más de 2 minutos."
+      - alert: HighHttpErrorRate
+        expr: sum(rate(medicitas_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(medicitas_http_requests_total[5m])), 0.001) > 0.05
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Tasa elevada de errores HTTP"
+          description: "Más de 5% de las solicitudes están fallando."
+      - alert: HighP95Latency
+        expr: histogram_quantile(0.95, sum(rate(medicitas_http_request_duration_seconds_bucket[5m])) by (le, service)) > 1
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Latencia p95 elevada"
+          description: "El servicio {{ $labels.service }} supera 1 segundo en p95."

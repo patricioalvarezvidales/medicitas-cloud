@@ -1,0 +1,116 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-medicitas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-medicitas_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-medicitas}
+    ports: ["5432:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-medicitas} -d ${POSTGRES_DB:-medicitas}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [medicitas]
+
+  auth-service:
+    build: {context: ., dockerfile: services/auth-service/Dockerfile}
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgresql://${POSTGRES_USER:-medicitas}:${POSTGRES_PASSWORD:-medicitas_dev_password}@postgres:5432/${POSTGRES_DB:-medicitas}
+      JWT_SECRET: ${JWT_SECRET:-change-this-for-production-at-least-32-characters}
+      CORS_ORIGIN: http://localhost:8080
+    ports: ["3001:3001"]
+    depends_on: {postgres: {condition: service_healthy}}
+    healthcheck: {test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:3001/health/ready >/dev/null"], interval: 10s, timeout: 3s, retries: 10}
+    networks: [medicitas]
+
+  patient-service:
+    build: {context: ., dockerfile: services/patient-service/Dockerfile}
+    environment:
+      PORT: 3002
+      DATABASE_URL: postgresql://${POSTGRES_USER:-medicitas}:${POSTGRES_PASSWORD:-medicitas_dev_password}@postgres:5432/${POSTGRES_DB:-medicitas}
+      JWT_SECRET: ${JWT_SECRET:-change-this-for-production-at-least-32-characters}
+      CORS_ORIGIN: http://localhost:8080
+    ports: ["3002:3002"]
+    depends_on: {postgres: {condition: service_healthy}}
+    healthcheck: {test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:3002/health/ready >/dev/null"], interval: 10s, timeout: 3s, retries: 10}
+    networks: [medicitas]
+
+  doctor-service:
+    build: {context: ., dockerfile: services/doctor-service/Dockerfile}
+    environment:
+      PORT: 3003
+      DATABASE_URL: postgresql://${POSTGRES_USER:-medicitas}:${POSTGRES_PASSWORD:-medicitas_dev_password}@postgres:5432/${POSTGRES_DB:-medicitas}
+      JWT_SECRET: ${JWT_SECRET:-change-this-for-production-at-least-32-characters}
+      CORS_ORIGIN: http://localhost:8080
+    ports: ["3003:3003"]
+    depends_on: {postgres: {condition: service_healthy}}
+    healthcheck: {test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:3003/health/ready >/dev/null"], interval: 10s, timeout: 3s, retries: 10}
+    networks: [medicitas]
+
+  appointment-service:
+    build: {context: ., dockerfile: services/appointment-service/Dockerfile}
+    environment:
+      PORT: 3004
+      DATABASE_URL: postgresql://${POSTGRES_USER:-medicitas}:${POSTGRES_PASSWORD:-medicitas_dev_password}@postgres:5432/${POSTGRES_DB:-medicitas}
+      JWT_SECRET: ${JWT_SECRET:-change-this-for-production-at-least-32-characters}
+      PATIENT_SERVICE_URL: http://patient-service:3002
+      DOCTOR_SERVICE_URL: http://doctor-service:3003
+      TIMEZONE_OFFSET: -06:00
+      CORS_ORIGIN: http://localhost:8080
+    ports: ["3004:3004"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      patient-service: {condition: service_healthy}
+      doctor-service: {condition: service_healthy}
+    healthcheck: {test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:3004/health/ready >/dev/null"], interval: 10s, timeout: 3s, retries: 10}
+    networks: [medicitas]
+
+  frontend:
+    build: {context: ., dockerfile: frontend/Dockerfile}
+    ports: ["8080:8080"]
+    depends_on:
+      auth-service: {condition: service_healthy}
+      patient-service: {condition: service_healthy}
+      doctor-service: {condition: service_healthy}
+      appointment-service: {condition: service_healthy}
+    networks: [medicitas]
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus", "--web.enable-lifecycle"]
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    ports: ["9090:9090"]
+    depends_on:
+      - auth-service
+      - patient-service
+      - doctor-service
+      - appointment-service
+    networks: [medicitas]
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
+    networks: [medicitas]
+
+networks:
+  medicitas:
+
+volumes:
+  postgres-data:
+  prometheus-data:
+  grafana-data:

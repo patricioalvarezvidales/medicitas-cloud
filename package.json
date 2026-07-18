@@ -1,0 +1,15 @@
+{
+  "name": "medicitas-cloud",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema académico de citas médicas basado en microservicios, Kubernetes, Helm y observabilidad.",
+  "scripts": {
+    "install:all": "npm --prefix services/auth-service ci && npm --prefix services/patient-service ci && npm --prefix services/doctor-service ci && npm --prefix services/appointment-service ci && npm --prefix frontend ci",
+    "test": "npm --prefix services/auth-service test && npm --prefix services/patient-service test && npm --prefix services/doctor-service test && npm --prefix services/appointment-service test",
+    "build": "npm --prefix frontend run build",
+    "check": "npm run test && npm run build"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

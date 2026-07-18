@@ -1,0 +1,29 @@
+name: Security checks
+on:
+  pull_request:
+  schedule:
+    - cron: '0 8 * * 1'
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        path: [services/auth-service, services/patient-service, services/doctor-service, services/appointment-service, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+        working-directory: ${{ matrix.path }}
+      - run: npm audit --audit-level=high
+        working-directory: ${{ matrix.path }}
+  codeql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with: {languages: javascript-typescript}
+      - uses: github/codeql-action/analyze@v3

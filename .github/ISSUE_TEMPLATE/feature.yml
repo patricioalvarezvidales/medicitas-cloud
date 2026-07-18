@@ -1,0 +1,12 @@
+name: Historia de usuario
+about: Registrar una necesidad funcional
+body:
+  - type: textarea
+    attributes: {label: Historia, description: "Como [rol], quiero [función], para [valor]."}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Criterios de aceptación}
+    validations: {required: true}
+  - type: dropdown
+    attributes: {label: Prioridad, options: [Must, Should, Could]}
+    validations: {required: true}

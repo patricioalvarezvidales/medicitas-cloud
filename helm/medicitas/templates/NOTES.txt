@@ -1,0 +1,10 @@
+MediCitas fue instalado.
+
+1. Verifique recursos:
+   kubectl -n {{ .Release.Namespace }} get pods,svc,ingress
+
+2. Para desarrollo local con ingress:
+   agregue a hosts: 127.0.0.1 {{ .Values.ingress.host }}
+
+3. Credenciales demo:
+   admin@medicitas.local / Demo123!

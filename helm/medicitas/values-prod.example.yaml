@@ -1,0 +1,13 @@
+global:
+  imageRegistry: ghcr.io/ORGANIZATION/medicitas-cloud
+  imageTag: v1.0.0
+  jwtSecret: "REPLACE_USING_GITHUB_SECRET_OR_EXTERNAL_SECRET"
+  databasePassword: "REPLACE_USING_GITHUB_SECRET_OR_EXTERNAL_SECRET"
+ingress:
+  host: citas.example.com
+  tls: true
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+postgresql:
+  enabled: false
+# Para producción real, use Azure Database for PostgreSQL y ajuste DATABASE_URL

@@ -1,0 +1,4 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import request from 'supertest'; import jwt from 'jsonwebtoken';
+import {MemoryPatientRepository} from '../src/repository.js'; import {createApp} from '../src/app.js';
+const secret='test-secret'; const token=jwt.sign({id:'1',role:'RECEPTION',name:'Test'},secret);
+test('lista y crea pacientes',async()=>{const r=new MemoryPatientRepository();await r.init();const app=createApp(r,{jwtSecret:secret});let res=await request(app).get('/api/patients').set('Authorization',`Bearer ${token}`);assert.equal(res.status,200);assert.equal(res.body.data.length,3);res=await request(app).post('/api/patients').set('Authorization',`Bearer ${token}`).send({firstName:'Pedro',lastName:'García',email:'pedro@example.local',phone:'3344444444',birthDate:'1988-01-01'});assert.equal(res.status,201);assert.equal(res.body.data.firstName,'Pedro');});

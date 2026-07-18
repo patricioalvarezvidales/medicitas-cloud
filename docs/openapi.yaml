@@ -1,0 +1,49 @@
+openapi: 3.1.0
+info:
+  title: MediCitas Cloud API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties: {code: {type: string}, message: {type: string}, requestId: {type: string}}
+security: [{bearerAuth: []}]
+paths:
+  /api/auth/login:
+    post:
+      security: []
+      summary: Iniciar sesión
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties: {email: {type: string, format: email}, password: {type: string, format: password}}
+      responses: {'200': {description: Sesión creada}, '401': {description: Credenciales inválidas}}
+  /api/patients:
+    get: {summary: Listar pacientes, responses: {'200': {description: Lista}}}
+    post: {summary: Crear paciente, responses: {'201': {description: Creado}}}
+  /api/doctors:
+    get: {summary: Listar médicos, responses: {'200': {description: Lista}}}
+    post: {summary: Crear médico, responses: {'201': {description: Creado}}}
+  /api/appointments:
+    get: {summary: Listar citas, responses: {'200': {description: Lista}}}
+    post:
+      summary: Crear cita
+      responses: {'201': {description: Creada}, '409': {description: Conflicto de horario}}
+  /api/appointments/availability:
+    get:
+      summary: Consultar franjas disponibles
+      parameters:
+        - {in: query, name: doctorId, required: true, schema: {type: string, format: uuid}}
+        - {in: query, name: date, required: true, schema: {type: string, format: date}}
+      responses: {'200': {description: Disponibilidad}}

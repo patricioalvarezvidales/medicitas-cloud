@@ -1,0 +1,11 @@
+replicaCount: 1
+frontend:
+  replicas: 1
+autoscaling:
+  enabled: false
+podDisruptionBudget:
+  enabled: false
+postgresql:
+  storage: 1Gi
+ingress:
+  host: medicitas.local

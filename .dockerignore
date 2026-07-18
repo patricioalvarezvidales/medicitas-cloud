@@ -1,0 +1,7 @@
+.git
+node_modules
+**/node_modules
+**/coverage
+**/dist
+docs/evidencias
+*.zip

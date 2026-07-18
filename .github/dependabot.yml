@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: {interval: weekly}
+  - package-ecosystem: npm
+    directory: /services/auth-service
+    schedule: {interval: weekly}
+  - package-ecosystem: npm
+    directory: /services/patient-service
+    schedule: {interval: weekly}
+  - package-ecosystem: npm
+    directory: /services/doctor-service
+    schedule: {interval: weekly}
+  - package-ecosystem: npm
+    directory: /services/appointment-service
+    schedule: {interval: weekly}
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}

@@ -1,0 +1,14 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+rule_files:
+  - /etc/prometheus/alerts.yml
+scrape_configs:
+  - job_name: auth-service
+    static_configs: [{targets: ["auth-service:3001"]}]
+  - job_name: patient-service
+    static_configs: [{targets: ["patient-service:3002"]}]
+  - job_name: doctor-service
+    static_configs: [{targets: ["doctor-service:3003"]}]
+  - job_name: appointment-service
+    static_configs: [{targets: ["appointment-service:3004"]}]
