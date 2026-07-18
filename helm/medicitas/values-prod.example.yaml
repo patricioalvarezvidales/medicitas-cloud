@@ -1,5 +1,5 @@
 global:
-  imageRegistry: ghcr.io/ORGANIZATION/medicitas-cloud
+  imageRegistry: ghcr.io/patricioalvarezvidales/medicitas-cloud
   imageTag: v1.0.0
   jwtSecret: "REPLACE_USING_GITHUB_SECRET_OR_EXTERNAL_SECRET"
   databasePassword: "REPLACE_USING_GITHUB_SECRET_OR_EXTERNAL_SECRET"

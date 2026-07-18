@@ -1,5 +1,5 @@
 global:
-  imageRegistry: ghcr.io/your-github-user/medicitas-cloud
+  imageRegistry: ghcr.io/patricioalvarezvidales/medicitas-cloud
   imageTag: v1.0.0
   imagePullPolicy: IfNotPresent
   timezoneOffset: "-06:00"
